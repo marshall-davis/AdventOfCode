@@ -14,7 +14,7 @@ fn main() ->io::Result<()>{
     }
 
     let mut counts_vec: Vec<(&String, &i32)> = counts.iter().collect();
-    counts_vec.sort_by(|a, b| b.1.cmp(a.1));
+    counts_vec.sort_by(|a, b| a.1.cmp(b.1));
     let top: Vec<&String> = counts_vec.iter().take(3).map(|(&ref c, _)| c).collect();
     let i: Vec<i32> = top.iter().map(|s| s.parse().unwrap()).collect();
     println!("{:?}", i);
