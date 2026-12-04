@@ -76,36 +76,6 @@ fn main() {
         println!("Squares: {}", squares)
 }
 
-// fn find_squares(origin: Point, grid: &Grid) -> Result<Option<Vec<Rectangle>>, io::Error> {
-//     let mut squares : Vec<Rectangle> = Vec::new();
-//     // At this point we have to find other designators later in the row.
-//     for column in origin.x+1..grid.width {
-//         if let Some(i) = grid_value(&Point{y: origin.y, x: column}, &grid) && i == &'#' {
-//             let candidate = Point { y: origin.y, x: column };
-//             let height = candidate.x - origin.x;
-//             if origin.x == 3usize {
-//                 println!("DBG {origin:?}, {candidate:?}, {height}");
-//             }
-//             if let Some(m) = grid_value(&Point{y: origin.y + height, x: origin.x},&grid) &&
-//                 let Some(n) = grid_value(&Point{y:origin.y + height, x: origin.x + height}, &grid) &&
-//             m == &'#' && n == &'#'
-//             {
-//                 let rect = Rectangle(Point{..origin}, Point{y:origin.y + height, x: origin.x + height});
-//                 squares.push(rect);
-//             }
-//         }
-//     }
-//
-//     if squares.is_empty() {
-//         println!("No square from {origin:?}");
-//     }
-//
-//     Ok(Some(squares))
-// }
-//
-// fn grid_value<'on>(at: &Point, on: &'on Grid) -> Option<&'on char> {
-//     on.field.get(at.y * on.width + at.x)
-// }
 
 #[derive(Debug)]
 struct Rectangle(Point, Point);
