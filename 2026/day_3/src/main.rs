@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::fs::File;
 use std::io::{self, Read, BufReader, BufRead, Seek};
 
@@ -10,6 +11,7 @@ fn main() {
     println!("Building an {rows}x{cols} grid.");
     // OK, we're going flat today!
     let mut grid = Grid { field: vec!['.'; rows * cols], width: cols, height: rows };
+    let mut landmarks: HashSet<Point> = HashSet::new();
     // I could probably use the iterator from .lines() directly rather than storing this
     // in a vector.
     BufReader::new(file)
@@ -20,72 +22,90 @@ fn main() {
                 Ok(line) => {
                     line.chars().enumerate().for_each(|(col, char)| {
                         grid.field[row * cols + col] = char;
+                        if char == '#' {
+                            landmarks.insert(Point { y:row as isize, x:col as isize});
+                        }
                     })
                 },
                 Err(err) => panic!("{}",err),
             }
         });
+    for a in &landmarks {
+        for b in &landmarks {
+            let dx:isize = b.x - a.x;
+            let dy:isize = b.y - a.y;
+
+            if dx <= 0 || dy < 0 {
+                continue;
+            }
+
+            let c = Point{x:b.x - dy, y:b.y + dx};
+            let d = Point{x:a.x - dy, y:a.y + dx};
+
+            if landmarks.contains(&d) && landmarks.contains(&c) {
+                squares += 1;
+            }
+        }
+    }
     // Scan all rows, moving top to bottom
-    for row in 0..rows {
-        // Scan across left to right
-        for col in 0..cols {
-            let p = Point { x: col, y: row };
-            println!("{:?}", p);
-            squares += match grid_value(&p, &grid) {
-                Some(value) => match value {
-                    '#' => match find_squares(p, &grid) {
-                        Ok(rectangles) => match rectangles {
-                            Some(rectangles) => rectangles.len(),
-                            None => {
-                                0
-                            }
-                        },
-                        Err(err) => panic!("{}", err)
-                    },
-                    _ => 0,
-                },
-                None => panic!("Left the grid!")
-            };
-        }
-    }
+    // for row in 0..grid.height {
+    //     // Scan across left to right
+    //     for col in 0..grid.width {
+    //         let p = Point { x: col, y: row };
+    //         println!("{:?}", p);
+    //         squares += match grid_value(&p, &grid) {
+    //             Some(value) => match value {
+    //                 '#' => match find_squares(p, &grid) {
+    //                     Ok(rectangles) => match rectangles {
+    //                         Some(rectangles) => rectangles.len(),
+    //                         None => {
+    //                             0
+    //                         }
+    //                     },
+    //                     Err(err) => panic!("{}", err)
+    //                 },
+    //                 _ => 0,
+    //             },
+    //             None => panic!("Left the grid!")
+    //         };
+    //     }
+    // }
 
-    if squares >= 707 {
-        println!("TOO HIGH: {}", squares);
-    } else {
+        // println!("Landmarks: {landmarks:?}");
+
         println!("Squares: {}", squares)
-    }
 }
 
-fn find_squares(origin: Point, grid: &Grid) -> Result<Option<Vec<Rectangle>>, io::Error> {
-    let mut squares : Vec<Rectangle> = Vec::new();
-    // At this point we have to find other designators later in the row.
-    for column in origin.x+1..grid.width {
-        if let Some(i) = grid_value(&Point{y: origin.y, x: column}, &grid) && i == &'#' {
-            let candidate = Point { y: origin.y, x: column };
-            let height = candidate.x - origin.x;
-            if origin.x == 3usize {
-                println!("DBG {origin:?}, {candidate:?}, {height}");
-            }
-            if let Some(m) = grid_value(&Point{y: origin.y + height, x: origin.x},&grid) &&
-                let Some(n) = grid_value(&Point{y:origin.y + height, x: origin.x + height}, &grid) &&
-            m == &'#' && n == &'#'
-            {
-                let rect = Rectangle(Point{..origin}, Point{y:origin.y + height, x: origin.x + height});
-                squares.push(rect);
-            }
-        }
-    }
-
-    if squares.is_empty() {
-        println!("No square from {origin:?}");
-    }
-
-    Ok(Some(squares))
-}
-
-fn grid_value<'on>(at: &Point, on: &'on Grid) -> Option<&'on char> {
-    on.field.get(at.y * on.width + at.x)
-}
+// fn find_squares(origin: Point, grid: &Grid) -> Result<Option<Vec<Rectangle>>, io::Error> {
+//     let mut squares : Vec<Rectangle> = Vec::new();
+//     // At this point we have to find other designators later in the row.
+//     for column in origin.x+1..grid.width {
+//         if let Some(i) = grid_value(&Point{y: origin.y, x: column}, &grid) && i == &'#' {
+//             let candidate = Point { y: origin.y, x: column };
+//             let height = candidate.x - origin.x;
+//             if origin.x == 3usize {
+//                 println!("DBG {origin:?}, {candidate:?}, {height}");
+//             }
+//             if let Some(m) = grid_value(&Point{y: origin.y + height, x: origin.x},&grid) &&
+//                 let Some(n) = grid_value(&Point{y:origin.y + height, x: origin.x + height}, &grid) &&
+//             m == &'#' && n == &'#'
+//             {
+//                 let rect = Rectangle(Point{..origin}, Point{y:origin.y + height, x: origin.x + height});
+//                 squares.push(rect);
+//             }
+//         }
+//     }
+//
+//     if squares.is_empty() {
+//         println!("No square from {origin:?}");
+//     }
+//
+//     Ok(Some(squares))
+// }
+//
+// fn grid_value<'on>(at: &Point, on: &'on Grid) -> Option<&'on char> {
+//     on.field.get(at.y * on.width + at.x)
+// }
 
 #[derive(Debug)]
 struct Rectangle(Point, Point);
@@ -97,10 +117,10 @@ struct Grid {
     height : usize,
 }
 
-#[derive(Debug)]
+#[derive(Hash, Eq, PartialEq, Debug)]
 struct Point {
-    x : usize, // column
-    y : usize, // row
+    x : isize, // column
+    y : isize, // row
 }
 
 // Blatantly stolen from a Google search below this line.
