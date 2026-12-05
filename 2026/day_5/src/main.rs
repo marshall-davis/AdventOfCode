@@ -26,19 +26,6 @@ fn main() {
         if count == options.len() {break}
     }
 
-    // buttons.iter().for_each(|b1| {
-    //     let r1 = push(&b1, initial.clone());
-    //     options.insert(r1.clone());
-    //     buttons.iter().for_each(|b2| {
-    //         let r2 = push(&b2, r1.clone());
-    //         options.insert(r2.clone());
-    //         buttons.iter().for_each(|b3| {
-    //             let r3 = push(&b3, r2.clone());
-    //             options.insert(r3.clone());
-    //         })
-    //     })
-    // });
-
     println!("Sum: {:?}",
              &options.iter().map(|option: &String| -> usize {option.parse().expect("Bad option")}).sum::<usize>()
     );
